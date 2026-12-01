@@ -777,9 +777,9 @@ export class SelectionSliderView extends DescriptionView {
       },
     });
 
-    // Using noUiSlider's 'update' and 'change' events.
-    // See reference: https://refreshless.com/nouislider/events-callbacks/
-    this.$slider.noUiSlider.on('update', (values: number[], handle: number) => {
+    // Only user input should update the model. The 'update' event also fires
+    // when applying a new index or range from the kernel.
+    this.$slider.noUiSlider.on('slide', (values: number[], handle: number) => {
       this.handleSliderUpdateEvent(values, handle);
     });
 
