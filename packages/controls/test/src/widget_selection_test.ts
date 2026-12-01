@@ -12,6 +12,10 @@ import {
   SelectView,
   SelectMultipleModel,
   SelectMultipleView,
+  SelectionRangeSliderModel,
+  SelectionRangeSliderView,
+  SelectionSliderModel,
+  SelectionSliderView,
 } from '../../lib';
 
 describe('Dropdown', () => {
@@ -51,6 +55,56 @@ describe('Dropdown', () => {
       model.set_state({ index: 1, _options_labels: ['A', 'B', 'C'] });
       expect(view.listbox.selectedIndex).to.equal(1, 'order 2 failed');
     });
+  });
+});
+
+describe('SelectionSliderView', () => {
+  it('keeps the kernel selection when the options shrink', async () => {
+    const model = createTestModel(SelectionSliderModel, {
+      _options_labels: ['1', '4', '5', '7'],
+      index: 3,
+    });
+    const view = await createTestView(model, SelectionSliderView);
+    const changes: number[] = [];
+    model.on('change:index', () => changes.push(model.get('index')));
+
+    // The kernel sends the new labels and the reset index separately.
+    model.set_state({ _options_labels: ['123', '452', '546'] });
+    model.set_state({ index: 0 });
+    expect(changes).to.eql([0]);
+    expect(view.$slider.noUiSlider.get()).to.equal(0);
+    expect(view.readout.textContent).to.equal('123');
+
+    const handle = view.$slider.querySelector('[role="slider"]');
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    expect(model.get('index')).to.equal(1);
+    expect(view.readout.textContent).to.equal('452');
+  });
+
+  it('uses a new index beyond the old range', async () => {
+    const model = createTestModel(SelectionSliderModel, {
+      _options_labels: ['1', '4'],
+      index: 0,
+    });
+    const view = await createTestView(model, SelectionSliderView);
+    model.set_state({ _options_labels: ['1', '4', '5', '7'], index: 3 });
+    expect(model.get('index')).to.equal(3);
+    expect(view.$slider.noUiSlider.get()).to.equal(3);
+    expect(view.readout.textContent).to.equal('7');
+  });
+});
+
+describe('SelectionRangeSliderView', () => {
+  it('uses new indices beyond the old range', async () => {
+    const model = createTestModel(SelectionRangeSliderModel, {
+      _view_name: 'SelectionRangeSliderView',
+      _options_labels: ['1', '4'],
+      index: [0, 1],
+    });
+    const view = await createTestView(model, SelectionRangeSliderView);
+    model.set_state({ _options_labels: ['1', '4', '5', '7'], index: [2, 3] });
+    expect(model.get('index')).to.eql([2, 3]);
+    expect(view.readout.textContent).to.equal('5-7');
   });
 });
 
