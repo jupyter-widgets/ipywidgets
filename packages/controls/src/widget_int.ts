@@ -846,6 +846,12 @@ export class PlayModel extends BoundedIntModel {
     options: { model_id: string; comm: any; widget_manager: any }
   ): void {
     super.initialize(attributes, options);
+    this.listenTo(this, 'change:playing', this.onPlayingChanged);
+  }
+
+  close(comm_closed = false): Promise<void> {
+    this.clearTimer();
+    return super.close(comm_closed);
   }
 
   loop(): void {
@@ -881,8 +887,7 @@ export class PlayModel extends BoundedIntModel {
   }
 
   pause(): void {
-    window.clearTimeout(this._timerId);
-    this._timerId = undefined;
+    this.clearTimer();
     this.set('playing', false);
     this.save_changes();
   }
@@ -912,6 +917,21 @@ export class PlayModel extends BoundedIntModel {
   repeat(): void {
     this.set('repeat', !this.get('repeat'));
     this.save_changes();
+  }
+
+  private onPlayingChanged(): void {
+    if (this.get('playing')) {
+      this.animate();
+    } else {
+      this.clearTimer();
+    }
+  }
+
+  private clearTimer(): void {
+    if (this._timerId !== undefined) {
+      window.clearTimeout(this._timerId);
+      this._timerId = undefined;
+    }
   }
 
   private _timerId: number | undefined;
@@ -950,7 +970,7 @@ export class PlayView extends DOMWidgetView {
     this.stopButton.onclick = this.model.stop.bind(this.model);
     this.repeatButton.onclick = this.model.repeat.bind(this.model);
 
-    this.listenTo(this.model, 'change:playing', this.onPlayingChanged);
+    this.listenTo(this.model, 'change:playing', this.updatePlaying);
     this.listenTo(this.model, 'change:repeat', this.updateRepeat);
     this.listenTo(this.model, 'change:show_repeat', this.updateRepeat);
     this.updatePlaying();
@@ -964,17 +984,6 @@ export class PlayView extends DOMWidgetView {
     this.stopButton.disabled = disabled;
     this.repeatButton.disabled = disabled;
     this.updatePlaying();
-  }
-
-  onPlayingChanged(): void {
-    this.updatePlaying();
-    const previous = this.model.previous('playing');
-    const current = this.model.get('playing');
-    if (!previous && current) {
-      this.model.animate();
-    } else {
-      this.model.pause();
-    }
   }
 
   updatePlaying(): void {
