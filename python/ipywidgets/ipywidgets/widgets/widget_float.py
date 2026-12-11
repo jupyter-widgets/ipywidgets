@@ -32,17 +32,21 @@ class _BoundedFloat(_Float):
 
     @validate('value')
     def _validate_value(self, proposal):
-        """Cap and floor value"""
+        """Cap and floor value, ignoring bounds set to None"""
         value = proposal['value']
-        if self.min > value or self.max < value:
-            value = min(max(value, self.min), self.max)
+        if self.min is not None and value < self.min:
+            value = self.min
+        if self.max is not None and value > self.max:
+            value = self.max
         return value
 
     @validate('min')
     def _validate_min(self, proposal):
-        """Enforce min <= value <= max"""
+        """Enforce min <= value <= max, ignoring bounds set to None"""
         min = proposal['value']
-        if min > self.max:
+        if min is None:
+            return min
+        if self.max is not None and min > self.max:
             raise TraitError('Setting min > max')
         if min > self.value:
             self.value = min
@@ -50,9 +54,11 @@ class _BoundedFloat(_Float):
 
     @validate('max')
     def _validate_max(self, proposal):
-        """Enforce min <= value <= max"""
+        """Enforce min <= value <= max, ignoring bounds set to None"""
         max = proposal['value']
-        if max < self.min:
+        if max is None:
+            return max
+        if self.min is not None and max < self.min:
             raise TraitError('setting max < min')
         if max < self.value:
             self.value = max
@@ -124,10 +130,12 @@ class BoundedFloatText(_BoundedFloat):
     ----------
     value : float
         value displayed
-    min : float
-        minimal value of the range of possible values displayed
-    max : float
-        maximal value of the range of possible values displayed
+    min : float or None
+        minimal value of the range of possible values displayed;
+        None means there is no lower bound
+    max : float or None
+        maximal value of the range of possible values displayed;
+        None means there is no upper bound
     step : float
         step of the increment (if None, any step is allowed)
     description : str
@@ -135,6 +143,10 @@ class BoundedFloatText(_BoundedFloat):
     """
     _view_name = Unicode('FloatTextView').tag(sync=True)
     _model_name = Unicode('BoundedFloatTextModel').tag(sync=True)
+    max = CFloat(100.0, allow_none=True,
+                 help="Max value (None for no upper bound)").tag(sync=True)
+    min = CFloat(0.0, allow_none=True,
+                 help="Min value (None for no lower bound)").tag(sync=True)
     disabled = Bool(False, help="Enable or disable user changes").tag(sync=True)
     continuous_update = Bool(False, help="Update the value as the user types. If False, update on submission, e.g., pressing Enter or navigating away.").tag(sync=True)
     step = CFloat(None, allow_none=True, help="Minimum step to increment the value").tag(sync=True)

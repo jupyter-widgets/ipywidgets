@@ -588,11 +588,15 @@ export class IntTextView extends DescriptionView {
       if (this._parse_value(this.textbox.value) !== value) {
         this.textbox.value = value.toString();
       }
-      if (this.model.get('min') !== undefined) {
+      if (this.model.get('min') !== undefined && this.model.get('min') !== null) {
         this.textbox.min = this.model.get('min');
+      } else {
+        this.textbox.min = '';
       }
-      if (this.model.get('max') !== undefined) {
+      if (this.model.get('max') !== undefined && this.model.get('max') !== null) {
         this.textbox.max = this.model.get('max');
+      } else {
+        this.textbox.max = '';
       }
       if (
         this.model.get('step') !== undefined &&
@@ -691,10 +695,10 @@ export class IntTextView extends DescriptionView {
       // Handle both the unbounded and bounded case by
       // checking to see if the max/min properties are defined
       let boundedValue = numericalValue;
-      if (this.model.get('max') !== undefined) {
+      if (this.model.get('max') !== undefined && this.model.get('max') !== null) {
         boundedValue = Math.min(this.model.get('max'), boundedValue);
       }
-      if (this.model.get('min') !== undefined) {
+      if (this.model.get('min') !== undefined && this.model.get('min') !== null) {
         boundedValue = Math.max(this.model.get('min'), boundedValue);
       }
       if (boundedValue !== numericalValue) {
