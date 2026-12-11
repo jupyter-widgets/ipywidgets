@@ -26,6 +26,7 @@ class TestFileUpload(TestCase):
         # Default
         assert uploader.accept == ''
         assert not uploader.multiple
+        assert uploader.counter
         assert not uploader.disabled
 
     def test_construction_with_params(self):
@@ -34,6 +35,11 @@ class TestFileUpload(TestCase):
         assert uploader.accept == '.txt'
         assert uploader.multiple
         assert uploader.disabled
+
+    def test_counter_disabled(self):
+        uploader = FileUpload(counter=False)
+        assert not uploader.counter
+        assert uploader.get_state(key='counter') == {'counter': False}
 
     def test_empty_initial_value(self):
         uploader = FileUpload()

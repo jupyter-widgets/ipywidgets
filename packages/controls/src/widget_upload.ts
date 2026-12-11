@@ -24,6 +24,7 @@ export class FileUploadModel extends CoreDOMWidgetModel {
       icon: 'upload',
       button_style: '',
       multiple: false,
+      counter: true,
       value: [], // has type Array<IFileUploaded>
       error: '',
       style: null,
@@ -120,7 +121,9 @@ export class FileUploadView extends DOMWidgetView {
     this.el.setAttribute('title', this.model.get('tooltip'));
 
     const value: [] = this.model.get('value');
-    const description = `${this.model.get('description')} (${value.length})`;
+    const description = this.model.get('counter')
+      ? `${this.model.get('description')} (${value.length})`
+      : `${this.model.get('description')}`;
     const icon = this.model.get('icon');
 
     if (description.length || icon.length) {
