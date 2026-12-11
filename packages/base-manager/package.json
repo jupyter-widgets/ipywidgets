@@ -38,7 +38,7 @@
     "@jupyterlab/services": "^7.0.0",
     "@lumino/coreutils": "^2.0.0",
     "base64-js": "^1.2.1",
-    "sanitize-html": "^2.3"
+    "sanitize-html": "^2.18.1"
   },
   "devDependencies": {
     "@types/base64-js": "^1.2.5",
@@ -46,7 +46,7 @@
     "@types/chai-as-promised": "^7.1.0",
     "@types/expect.js": "^0.3.29",
     "@types/mocha": "^9.0.0",
-    "@types/sanitize-html": "^2.6.0",
+    "@types/sanitize-html": "^2.16.2",
     "@types/sinon": "^10.0.2",
     "@types/sinon-chai": "^3.2.2",
     "chai": "^4.0.0",
