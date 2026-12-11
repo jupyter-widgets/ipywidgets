@@ -119,12 +119,17 @@ class FileUpload(DescriptionWidget, ValueWidget, CoreWidget):
 
     error: str, optional
         Whether the last upload triggered an error.
+
+    counter: bool, optional
+        Whether to display the number of uploaded files next to the
+        description. Defaults to True.
     """
     _model_name = Unicode('FileUploadModel').tag(sync=True)
     _view_name = Unicode('FileUploadView').tag(sync=True)
 
     accept = Unicode(help='File types to accept, empty string for all').tag(sync=True)
     multiple = Bool(help='If True, allow for multiple files upload').tag(sync=True)
+    counter = Bool(True, help='If True, display the number of uploaded files next to the description').tag(sync=True)
     disabled = Bool(help='Enable or disable button').tag(sync=True)
     icon = Unicode('upload', help="Font-awesome icon name, without the 'fa-' prefix.").tag(sync=True)
     button_style = CaselessStrEnum(
