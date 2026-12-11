@@ -15,7 +15,8 @@ jobs:
       - name: Install Python
         uses: actions/setup-python@v6
         with:
-          python-version: '3.x'
+          # Notebook 6 needs jupyter_client<8, which does not import on Python 3.15
+          python-version: '3.14'
           architecture: 'x64'
       - name: Install Node
         uses: actions/setup-node@v6
