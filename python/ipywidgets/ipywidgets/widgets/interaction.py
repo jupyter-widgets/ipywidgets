@@ -206,13 +206,6 @@ class interactive(VBox):
         # On-demand running also suppresses running the function with the initial parameters
         if self.manual:
             self.manual_button.on_click(self.update)
-
-            # Also register input handlers on text areas, so the user can hit return to
-            # invoke execution.
-            for w in self.kwargs_widgets:
-                if isinstance(w, Text):
-                    w.continuous_update = False
-                    w.observe(self.update, names='value')
         else:
             for widget in self.kwargs_widgets:
                 widget.observe(self.update, names='value')

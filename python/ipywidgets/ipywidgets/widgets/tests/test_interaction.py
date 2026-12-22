@@ -476,6 +476,24 @@ def test_interact_manual_nocall():
     c.children[0].value = 10
     assert callcount == 0
 
+@pytest.mark.parametrize("make_arg,expected_continuous_update", [
+    (lambda: "arg", True),
+    (lambda: widgets.Text("arg"), True),
+    (lambda: widgets.Text("arg", continuous_update=False), False),
+    (lambda: widgets.Textarea("arg"), True),
+])
+def test_interact_manual_text_only_runs_on_button_click(make_arg, expected_continuous_update):
+    calls = []
+    def calltest(testarg=make_arg()):
+        calls.append(testarg)
+    c = interact_manual.widget(calltest)
+    text_widget = c.children[0]
+    assert text_widget.continuous_update is expected_continuous_update
+    text_widget.value = "updated"
+    assert calls == []
+    c.manual_button.click()
+    assert calls == ["updated"]
+
 def test_interact_call():
     w = interact.widget(f)
     w.update()
