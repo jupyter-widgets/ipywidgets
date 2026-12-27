@@ -285,11 +285,9 @@ export class ToggleButtonView extends DOMWidgetView {
    * changed by another view or by a state update from the back-end.
    */
   update(options?: any): void {
-    if (this.model.get('value')) {
-      this.el.classList.add('mod-active');
-    } else {
-      this.el.classList.remove('mod-active');
-    }
+    const pressed = this.model.get('value');
+    this.el.classList.toggle('mod-active', pressed);
+    this.el.setAttribute('aria-pressed', String(pressed));
 
     if (options === undefined || options.updated_view !== this) {
       this.el.disabled = this.model.get('disabled');

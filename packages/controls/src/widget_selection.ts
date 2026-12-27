@@ -562,11 +562,9 @@ export class ToggleButtonsView extends DescriptionView {
     items.forEach((item: any, index: number) => {
       const item_query = '[data-value="' + encodeURIComponent(item) + '"]';
       const button = this.buttongroup.querySelector(item_query)!;
-      if (this.model.get('index') === index) {
-        button.classList.add('mod-active');
-      } else {
-        button.classList.remove('mod-active');
-      }
+      const pressed = this.model.get('index') === index;
+      button.classList.toggle('mod-active', pressed);
+      button.setAttribute('aria-pressed', String(pressed));
     });
 
     this.stylePromise.then(function (style) {
