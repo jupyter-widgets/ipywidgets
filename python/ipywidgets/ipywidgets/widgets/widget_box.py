@@ -121,6 +121,16 @@ class GridBox(Box):
     >>> # Create a grid with two columns, splitting space equally
     >>> layout = widgets.Layout(grid_template_columns='1fr 1fr')
     >>> widgets.GridBox([title_widget, slider, button1, button2], layout=layout)
+
+    For named grid areas, set ``grid_area`` on each child's layout and
+    define the corresponding names on the container's layout:
+
+    >>> caption = widgets.Label('Controls', layout=widgets.Layout(grid_area='caption'))
+    >>> slider = widgets.IntSlider(layout=widgets.Layout(grid_area='slider'))
+    >>> button = widgets.Button(layout=widgets.Layout(grid_area='button'))
+    >>> layout = widgets.Layout(grid_template_columns='1fr 1fr',
+    ...                         grid_template_areas='"caption caption" "slider button"')
+    >>> widgets.GridBox([caption, slider, button], layout=layout)
     """
     _model_name = Unicode('GridBoxModel').tag(sync=True)
     _view_name = Unicode('GridBoxView').tag(sync=True)
