@@ -929,7 +929,37 @@ export function serialize_state(
   return { version_major: 2, version_minor: 0, state: state };
 }
 
+/**
+ * Watch a root view for size changes until it is removed.
+ */
+export function observeViewResize(
+  view: DOMWidgetView,
+  onResize: () => void
+): void {
+  if (typeof ResizeObserver === 'undefined') {
+    window.addEventListener('resize', onResize);
+    view.once('remove', () => window.removeEventListener('resize', onResize));
+    return;
+  }
+
+  Private.resizeObserver ??= new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      Private.resizeCallbacks.get(entry.target)?.();
+    }
+  });
+  const { el } = view;
+  Private.resizeCallbacks.set(el, onResize);
+  Private.resizeObserver.observe(el);
+  view.once('remove', () => {
+    Private.resizeObserver?.unobserve(el);
+    Private.resizeCallbacks.delete(el);
+  });
+}
+
 namespace Private {
+  export let resizeObserver: ResizeObserver | undefined;
+  export const resizeCallbacks = new WeakMap<Element, () => void>();
+
   /**
    * Data promised when a comm info request resolves.
    */

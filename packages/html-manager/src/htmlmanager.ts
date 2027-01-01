@@ -4,7 +4,7 @@
 import { maxSatisfying } from 'semver';
 import * as base from '@jupyter-widgets/base';
 import * as outputWidgets from './output';
-import { ManagerBase } from '@jupyter-widgets/base-manager';
+import { ManagerBase, observeViewResize } from '@jupyter-widgets/base-manager';
 import { MessageLoop } from '@lumino/messaging';
 
 import * as LuminoWidget from '@lumino/widgets';
@@ -33,17 +33,8 @@ export class HTMLManager extends ManagerBase {
       },
       0
     );
-
-    this._viewList = new Set<DOMWidgetView>();
-    window.addEventListener('resize', () => {
-      this._viewList.forEach((view) => {
-        MessageLoop.postMessage(
-          view.luminoWidget || view.pWidget,
-          LuminoWidget.Widget.ResizeMessage.UnknownSize
-        );
-      });
-    });
   }
+
   /**
    * Display the specified view. Element where the view is displayed
    * is specified in the `options.el` argument.
@@ -66,10 +57,13 @@ export class HTMLManager extends ManagerBase {
       v.render();
     }
 
-    LuminoWidget.Widget.attach(v.luminoWidget || v.pWidget, el);
-    this._viewList.add(v);
-    v.once('remove', () => {
-      this._viewList.delete(v);
+    const widget = v.luminoWidget || v.pWidget;
+    LuminoWidget.Widget.attach(widget, el);
+    observeViewResize(v, () => {
+      MessageLoop.postMessage(
+        widget,
+        LuminoWidget.Widget.ResizeMessage.UnknownSize
+      );
     });
   }
 
@@ -191,6 +185,4 @@ export class HTMLManager extends ManagerBase {
   loader:
     | ((moduleName: string, moduleVersion: string) => Promise<any>)
     | undefined;
-
-  private _viewList: Set<DOMWidgetView>;
 }

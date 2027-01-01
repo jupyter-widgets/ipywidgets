@@ -16,6 +16,8 @@ var MIME_TYPE = 'application/vnd.jupyter.widget-view+json';
 var CLASS_NAME = 'jupyter-widgets-view';
 
 var mngr = require('./manager');
+var observeViewResize =
+  require('@jupyter-widgets/base-manager').observeViewResize;
 require('./save_state');
 require('./embed_widgets');
 var LuminoWidget = require('@lumino/widgets');
@@ -85,15 +87,6 @@ function register_events(Jupyter, events, outputarea) {
    */
   var views = {};
 
-  window.addEventListener('resize', () => {
-    Object.keys(views).forEach((viewKey) => {
-      LuminoMessaging.MessageLoop.postMessage(
-        views[viewKey].luminoWidget,
-        LuminoWidget.Widget.ResizeMessage.UnknownSize
-      );
-    });
-  });
-
   var removeView = function (event, data) {
     var output = data.cell ? data.cell.output_area : data.output_area;
     var viewids = output ? output._jupyterWidgetViews : void 0;
@@ -162,6 +155,12 @@ function register_events(Jupyter, events, outputarea) {
           output._jupyterWidgetViews.push(id);
           views[id] = view;
           LuminoWidget.Widget.attach(view.luminoWidget, node);
+          observeViewResize(view, () => {
+            LuminoMessaging.MessageLoop.postMessage(
+              view.luminoWidget,
+              LuminoWidget.Widget.ResizeMessage.UnknownSize
+            );
+          });
 
           // Make the node completely disappear if the view is removed.
           view.once('remove', () => {
