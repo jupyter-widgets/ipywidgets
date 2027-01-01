@@ -1,4 +1,5 @@
 import { DummyManager, MockComm } from './dummy-manager';
+import { observeViewResize } from '../../lib';
 
 import * as widgets from '@jupyter-widgets/base';
 
@@ -31,6 +32,26 @@ describe('ManagerBase', function () {
     it('is "jupyter.widget"', function () {
       expect(this.managerBase.comm_target_name).to.equal('jupyter.widget');
     });
+  });
+
+  it('listens for window resizes until removal without ResizeObserver', function () {
+    const model = new widgets.DOMWidgetModel(
+      {},
+      { widget_manager: this.managerBase, model_id: 'a' }
+    );
+    const view = new widgets.DOMWidgetView({ model });
+    const resize = sinon.spy();
+    const observer = sinon.stub(window, 'ResizeObserver').value(undefined);
+    try {
+      observeViewResize(view, resize);
+      window.dispatchEvent(new Event('resize'));
+      expect(resize).to.have.been.calledOnce;
+      view.remove();
+      window.dispatchEvent(new Event('resize'));
+      expect(resize).to.have.been.calledOnce;
+    } finally {
+      observer.restore();
+    }
   });
 
   describe('setViewOptions', function () {
