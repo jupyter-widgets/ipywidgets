@@ -2,7 +2,7 @@
 
 Users can install the current version of **ipywidgets** with
 [pip](https://pip.pypa.io/en/stable/) or
-[conda](https://conda.readthedocs.io/en/latest/).
+[conda](https://docs.conda.io/en/latest/).
 
 In most cases, installing the Python `ipywidgets` package will also automatically configure Jupyter Notebook and JupyterLab to display ipywidgets. With pip, do:
 

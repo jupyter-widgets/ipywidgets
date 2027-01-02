@@ -67,7 +67,7 @@ python3 -m http.server -b 127.0,0.1
 
 ... and navigate to `http://localhost:8000/`.
 
-You should also have a look at the [Project Jupyter Documentation Guide](https://jupyter.readthedocs.io/en/latest/contrib_docs).
+You should also have a look at the [Project Jupyter Documentation Guide](https://docs.jupyter.org/en/latest/contributing/docs-contributions/index.html).
 
 ## Watch the documentation
 
