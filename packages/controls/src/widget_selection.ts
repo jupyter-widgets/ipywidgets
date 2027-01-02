@@ -510,7 +510,8 @@ export class ToggleButtonsView extends DescriptionView {
       ] || '';
     const tooltips = this.model.get('tooltips') || [];
     const disabled = this.model.get('disabled');
-    const buttons = this.buttongroup.querySelectorAll('button');
+    // Keep a live collection since the buttons may be rebuilt below.
+    const buttons = this.buttongroup.getElementsByTagName('button');
     const values = Array.from(buttons).map((x) => x.value);
     let stale = false;
 
@@ -558,14 +559,13 @@ export class ToggleButtonsView extends DescriptionView {
       });
     }
 
-    // Select active button.
-    items.forEach((item: any, index: number) => {
-      const item_query = '[data-value="' + encodeURIComponent(item) + '"]';
-      const button = this.buttongroup.querySelector(item_query)!;
+    // Select by position since icon-only buttons may share an empty label.
+    for (let index = 0; index < buttons.length; index++) {
+      const button = buttons[index];
       const pressed = this.model.get('index') === index;
       button.classList.toggle('mod-active', pressed);
       button.setAttribute('aria-pressed', String(pressed));
-    });
+    }
 
     this.stylePromise.then(function (style) {
       if (style) {

@@ -12,6 +12,8 @@ import {
   SelectView,
   SelectMultipleModel,
   SelectMultipleView,
+  ToggleButtonsModel,
+  ToggleButtonsView,
 } from '../../lib';
 
 describe('Dropdown', () => {
@@ -137,5 +139,26 @@ describe('SelectMultiple', () => {
         'order 2 failed'
       );
     });
+  });
+});
+
+describe('ToggleButtonsView', () => {
+  it('tracks the pressed button when icon-only labels repeat', async () => {
+    const model = createTestModel(ToggleButtonsModel, {
+      _options_labels: ['', ''],
+      icons: ['home', 'arrow-left'],
+      index: 0,
+    });
+    const view = await createTestView(model, ToggleButtonsView);
+    const pressed = () =>
+      Array.from(view.buttongroup.querySelectorAll('button')).map((button) =>
+        button.getAttribute('aria-pressed')
+      );
+
+    expect(pressed()).to.eql(['true', 'false']);
+    model.set_state({ index: 1 });
+    expect(pressed()).to.eql(['false', 'true']);
+    model.set_state({ index: null });
+    expect(pressed()).to.eql(['false', 'false']);
   });
 });
