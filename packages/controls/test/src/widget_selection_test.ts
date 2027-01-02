@@ -12,6 +12,8 @@ import {
   SelectView,
   SelectMultipleModel,
   SelectMultipleView,
+  ToggleButtonsModel,
+  ToggleButtonsView,
 } from '../../lib';
 
 describe('Dropdown', () => {
@@ -137,5 +139,50 @@ describe('SelectMultiple', () => {
         'order 2 failed'
       );
     });
+  });
+});
+
+describe('ToggleButtonsView', () => {
+  it('tracks the pressed button when icon-only labels repeat', async () => {
+    const model = createTestModel(ToggleButtonsModel, {
+      _options_labels: ['', ''],
+      icons: ['home', 'arrow-left'],
+      index: 0,
+    });
+    const view = await createTestView(model, ToggleButtonsView);
+    const pressed = () =>
+      Array.from(view.buttongroup.querySelectorAll('button')).map((button) =>
+        button.getAttribute('aria-pressed')
+      );
+
+    expect(pressed()).to.eql(['true', 'false']);
+    model.set_state({ index: 1 });
+    expect(pressed()).to.eql(['false', 'true']);
+    model.set_state({ index: null });
+    expect(pressed()).to.eql(['false', 'false']);
+  });
+
+  it('keeps buttons when the selection changes', async () => {
+    const model = createTestModel(ToggleButtonsModel, {
+      _options_labels: ['A', 'B'],
+      tooltips: ['First', 'Second'],
+      index: 0,
+    });
+    const view = await createTestView(model, ToggleButtonsView);
+    const buttons = view.buttongroup.getElementsByTagName('button');
+    const first = buttons[0];
+
+    model.set_state({ index: 1 });
+    expect(buttons[0]).to.equal(first);
+    expect(first.getAttribute('aria-pressed')).to.equal('false');
+    expect(buttons[1].getAttribute('aria-pressed')).to.equal('true');
+
+    model.set_state({ disabled: true, tooltips: ['Updated'] });
+    expect(first.disabled).to.equal(true);
+    expect(first.title).to.equal('Updated');
+    expect(buttons[1].hasAttribute('title')).to.equal(false);
+
+    model.set_state({ _options_labels: [], index: null });
+    expect(buttons.length).to.equal(0);
   });
 });

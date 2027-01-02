@@ -510,16 +510,16 @@ export class ToggleButtonsView extends DescriptionView {
       ] || '';
     const tooltips = this.model.get('tooltips') || [];
     const disabled = this.model.get('disabled');
-    const buttons = this.buttongroup.querySelectorAll('button');
-    const values = Array.from(buttons).map((x) => x.value);
-    let stale = false;
-
-    for (let i = 0, len = items.length; i < len; ++i) {
-      if (values[i] !== items[i] || icons[i] !== previous_icons[i]) {
-        stale = true;
-        break;
-      }
-    }
+    // Keep a live collection since the buttons may be rebuilt below.
+    const buttons = this.buttongroup.getElementsByTagName('button');
+    // Button values are indices. Compare labels so selection changes keep focus.
+    const stale =
+      buttons.length !== items.length ||
+      items.some(
+        (item, index) =>
+          buttons[index].dataset.value !== encodeURIComponent(item) ||
+          icons[index] !== previous_icons[index]
+      );
 
     if (stale && (options === undefined || options.updated_view !== this)) {
       // Add items to the DOM.
@@ -549,25 +549,24 @@ export class ToggleButtonsView extends DescriptionView {
         button.setAttribute('data-value', encodeURIComponent(item));
         button.setAttribute('value', index.toString());
         button.appendChild(icon);
-        button.disabled = disabled;
-        if (tooltips[index]) {
-          button.setAttribute('title', tooltips[index]);
-        }
         this.update_style_traits(button);
         this.buttongroup.appendChild(button);
       });
     }
 
-    // Select active button.
-    items.forEach((item: any, index: number) => {
-      const item_query = '[data-value="' + encodeURIComponent(item) + '"]';
-      const button = this.buttongroup.querySelector(item_query)!;
-      if (this.model.get('index') === index) {
-        button.classList.add('mod-active');
+    // Select by position since icon-only buttons may share an empty label.
+    for (let index = 0; index < buttons.length; index++) {
+      const button = buttons[index];
+      button.disabled = disabled;
+      if (tooltips[index]) {
+        button.setAttribute('title', tooltips[index]);
       } else {
-        button.classList.remove('mod-active');
+        button.removeAttribute('title');
       }
-    });
+      const pressed = this.model.get('index') === index;
+      button.classList.toggle('mod-active', pressed);
+      button.setAttribute('aria-pressed', String(pressed));
+    }
 
     this.stylePromise.then(function (style) {
       if (style) {
